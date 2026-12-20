@@ -1,6 +1,12 @@
 import "dotenv/config";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import Groq from "groq-sdk";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const HALAMAN = path.join(__dirname, "public", "index.html");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -8,9 +14,15 @@ const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_
 
 app.use(express.json({ limit: "1mb" }));
 
-// Saat lokal, halaman diambil dari folder public/.
-// Di Vercel, folder public/ otomatis disajikan lewat CDN.
-app.use(express.static("public"));
+// Halaman utama. Di Vercel, alamat "/" ditangani Express, jadi harus ada route ini.
+app.get("/", (req, res) => {
+  if (fs.existsSync(HALAMAN)) return res.sendFile(HALAMAN);
+  // Cadangan: di Vercel, isi folder public/ juga disajikan langsung oleh CDN.
+  res.redirect("/index.html");
+});
+
+// Saat dijalankan lokal, file lain di public/ disajikan dari sini.
+app.use(express.static(path.join(__dirname, "public")));
 
 app.post("/ringkas", async (req, res) => {
   if (!groq) {
