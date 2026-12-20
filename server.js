@@ -2,20 +2,21 @@ import "dotenv/config";
 import express from "express";
 import Groq from "groq-sdk";
 
-if (!process.env.GROQ_API_KEY) {
-  console.error("GROQ_API_KEY belum diisi. Isi di file .env atau sebagai variabel lingkungan.");
-  process.exit(1);
-}
-
 const app = express();
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const PORT = process.env.PORT || 3000;
+const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
 
 app.use(express.json({ limit: "1mb" }));
 
-app.get("/", (req, res) => res.sendFile(process.cwd() + "/index.html"));
+// Saat lokal, halaman diambil dari folder public/.
+// Di Vercel, folder public/ otomatis disajikan lewat CDN.
+app.use(express.static("public"));
 
 app.post("/ringkas", async (req, res) => {
+  if (!groq) {
+    return res.status(500).json({ error: "GROQ_API_KEY belum diatur di server." });
+  }
+
   const teks = (req.body?.teks || "").trim();
   if (!teks) {
     return res.status(400).json({ error: "Teks masih kosong." });
@@ -36,4 +37,9 @@ app.post("/ringkas", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`Buka http://localhost:${PORT}`));
+// Di Vercel, server tidak perlu listen sendiri: Vercel memakai app yang diekspor.
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`Buka http://localhost:${PORT}`));
+}
+
+export default app;

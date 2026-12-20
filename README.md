@@ -7,7 +7,8 @@ Tempel teks, klik **Ringkas**, lalu dapatkan ringkasan 3 poin dari Groq.
 ```
 modul13/
 ├── server.js      # server Express + panggilan Groq
-├── index.html     # textarea + tombol + area hasil
+├── public/
+│   └── index.html # textarea + tombol + area hasil
 ├── .env           # GROQ_API_KEY=...   (jangan di-commit)
 ├── .env.example   # contoh isi .env
 └── package.json
@@ -34,3 +35,11 @@ Butuh Node.js 18 atau lebih baru.
 Bisa juga tanpa `.env`: `GROQ_API_KEY=isi_kunci_anda node server.js`
 
 Kunci API hanya dipakai di server, jangan dimasukkan ke `index.html`.
+
+## Deploy ke Vercel
+
+1. Di vercel.com, pilih **Add New → Project**, lalu impor repo GitHub ini.
+2. Di **Environment Variables**, tambahkan `GROQ_API_KEY` (wajib) dan `GROQ_MODEL` (opsional).
+3. Klik **Deploy**. Vercel mengenali aplikasi Express dari `server.js` dan menyajikan `public/` sebagai halaman.
+
+Setiap push ke branch `main` akan di-deploy ulang otomatis.
